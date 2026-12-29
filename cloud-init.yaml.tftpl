@@ -1,0 +1,39 @@
+#cloud-config
+package_update: true
+packages:
+  - nginx
+  - curl
+
+write_files:
+  - path: /usr/local/bin/webheal.sh
+    permissions: "0755"
+    encoding: b64
+    content: ${webheal_b64}
+
+  - path: /etc/systemd/system/webheal.service
+    content: |
+      [Unit]
+      Description=Check the web server and restart it if it is down
+
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/local/bin/webheal.sh
+
+  - path: /etc/systemd/system/webheal.timer
+    content: |
+      [Unit]
+      Description=Run webheal every minute
+
+      [Timer]
+      OnBootSec=1min
+      OnUnitActiveSec=1min
+      AccuracySec=5s
+
+      [Install]
+      WantedBy=timers.target
+
+runcmd:
+  - echo "<h1>Self-healing web server on Azure</h1><p>Served by $(hostname)</p>" > /var/www/html/index.html
+  - systemctl enable --now nginx
+  - systemctl daemon-reload
+  - systemctl enable --now webheal.timer
