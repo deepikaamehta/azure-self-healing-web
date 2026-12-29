@@ -19,10 +19,13 @@ flowchart LR
 - **Nightly auto-shutdown** at 23:00 Eastern to limit cost.
 
 ## Deploy (Azure Cloud Shell, Bash)
-
-Cloud Shell already has Terraform and is signed in to your account.
+If you get a quota or capacity error, check which VM families you have quota for:
 
 ```bash
+az vm list-usage -l canadacentral -o table
+```
+
+Then set `vm_size` in `terraform.tfvars` to an x64 size from one of those families.```bash
 export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
 [ -f ~/.ssh/id_rsa.pub ] || ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa -N ""
 
