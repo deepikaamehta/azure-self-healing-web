@@ -65,3 +65,16 @@ terraform destroy
 ```
 
 The VM, disk, public IP and alert rule cost money while they exist. Auto-shutdown stops only the VM charge, so destroy everything when you finish.
+
+## Results
+
+I stopped nginx on purpose. The site recovered in about 15 seconds with no manual action, and the Azure alert fired about 6 minutes after the outage. The check runs once a minute, so the longest expected outage is just over a minute.
+
+![Site running](images/site.png)
+![Healing log](images/heal-log.png)
+![nginx stop and start times](images/outage-times.png)
+![Azure alert fired](images/alert-fired.png)
+
+## What I learned
+
+My first deployment failed because my subscription had a quota of zero cores for the VM family I chose. I checked the regional limits and moved to a family with available quota.
